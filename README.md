@@ -37,10 +37,10 @@ github-status summary
 
 ![Summary](./assets/summary.png)
 
-To page colored output in a terminal, use a pager that supports ANSI colors:
+To run in a pager:
 
 ```sh
-PAGER="less -R" github-status summary --pager
+github-status summary --pager
 ```
 
 Set `NO_COLOR=1` to disable colors.
