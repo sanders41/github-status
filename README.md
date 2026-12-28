@@ -37,6 +37,14 @@ github-status summary
 
 ![Summary](./assets/summary.png)
 
+To run in a pager:
+
+```sh
+github-status summary --pager
+```
+
+Set `NO_COLOR=1` to disable colors.
+
 ## Contributing
 
 Contributions to this project are welcome. If you are interested in contributing please see our [contributing guide](CONTRIBUTING.md)

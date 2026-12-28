@@ -1,9 +1,17 @@
-use std::{process::exit, thread, time::Duration};
+use std::{process::exit, sync::LazyLock, thread, time::Duration};
 
 use anyhow::Result;
 use colored::*;
 use pager::Pager;
 use serde::Deserialize;
+
+fn setup_pager(enabled: bool) {
+    if enabled {
+        // Detect color support on the original stdout before the pager replaces it with a pipe.
+        LazyLock::force(&colored::control::SHOULD_COLORIZE);
+        Pager::new().setup();
+    }
+}
 
 trait GitHubApiEndpoint: Sized {
     fn get_info(url: &str) -> Result<Self>;
@@ -75,9 +83,7 @@ impl GitHubApiEndpoint for ComponentInfo {
     }
 
     fn print(&self, pager: bool) -> Result<()> {
-        if pager {
-            Pager::new().setup();
-        }
+        setup_pager(pager);
 
         for component in &self.components {
             if component.description.is_some() {
@@ -140,9 +146,7 @@ impl GitHubApiEndpoint for MaintenanceInfo {
     }
 
     fn print(&self, pager: bool) -> Result<()> {
-        if pager {
-            Pager::new().setup();
-        }
+        setup_pager(pager);
 
         if self.scheduled_maintenances.is_empty() {
             println!("No unresolved incidents reported");
@@ -246,9 +250,7 @@ impl GitHubApiEndpoint for StatusInfo {
     }
 
     fn print(&self, pager: bool) -> Result<()> {
-        if pager {
-            Pager::new().setup();
-        }
+        setup_pager(pager);
 
         if self.status.indicator == "none" {
             println!("{}", self.status.description.green());
@@ -298,9 +300,7 @@ impl GitHubApiEndpoint for SummaryInfo {
     }
 
     fn print(&self, pager: bool) -> Result<()> {
-        if pager {
-            Pager::new().setup();
-        }
+        setup_pager(pager);
 
         if self.status.indicator == "none" {
             println!("{}", self.status.description.green());
@@ -415,9 +415,7 @@ impl GitHubApiEndpoint for IncidentInfo {
     }
 
     fn print(&self, pager: bool) -> Result<()> {
-        if pager {
-            Pager::new().setup();
-        }
+        setup_pager(pager);
 
         if self.incidents.is_empty() {
             println!("No unresolved incidents reported");
