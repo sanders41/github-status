@@ -1,10 +1,14 @@
-use std::{process::exit, sync::LazyLock, thread, time::Duration};
+#[cfg(unix)]
+use std::sync::LazyLock;
+use std::{process::exit, thread, time::Duration};
 
 use anyhow::Result;
 use colored::*;
+#[cfg(unix)]
 use pager::Pager;
 use serde::Deserialize;
 
+#[cfg(unix)]
 fn setup_pager(enabled: bool) {
     if enabled {
         // Detect color support on the original stdout before the pager replaces it with a pipe.
@@ -12,6 +16,9 @@ fn setup_pager(enabled: bool) {
         Pager::new().setup();
     }
 }
+
+#[cfg(not(unix))]
+fn setup_pager(_: bool) {}
 
 trait GitHubApiEndpoint: Sized {
     fn get_info(url: &str) -> Result<Self>;

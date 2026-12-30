@@ -25,9 +25,14 @@ jobs:
             artifact_name: github-status
             asset_name: github-status-generator-macos-aarch64
             target: aarch64-apple-darwin
+          - os: windows-latest
+            artifact_name: github-status.exe
+            asset_name: github-status-generator-windows-amd64.exe
+            target: x86_64-pc-windows-msvc
     steps:
       - uses: actions/checkout@v7
       - name: Install Rust
+        if: runner.os != 'Windows'
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
       - name: Add target
